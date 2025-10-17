@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 8px;
+      font-size: 14px;
+    }
+    input, select {
+      flex: 1;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 10px 15px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #f7f7f7;
+    }
+    .actions button {
+      background: #28a745;
+      margin-right: 5px;
+    }
+    .actions button.delete {
+      background: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <h1>📚 Library Management System</h1>
+  <div class="container">
+    <form id="bookForm">
+      <input type="text" id="title" placeholder="Book Title" required />
+      <input type="text" id="author" placeholder="Author" required />
+      <input type="number" id="year" placeholder="Year" required />
+      <select id="status">
+        <option value="Available">Available</option>
+        <option value="Borrowed">Borrowed</option>
+      </select>
+      <button type="submit">Add Book</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Year</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const bookForm = document.getElementById('bookForm');
+    const bookList = document.getElementById('bookList');
+
+    let books = JSON.parse(localStorage.getItem('books')) || [];
+
+    function saveBooks() {
+      localStorage.setItem('books', JSON.stringify(books));
+    }
+
+    function renderBooks() {
+      bookList.innerHTML = '';
+      books.forEach((book, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${book.title}</td>
+          <td>${book.author}</td>
+          <td>${book.year}</td>
+          <td>${book.status}</td>
+          <td class="actions">
+            <button onclick="toggleStatus(${index})">${book.status === 'Available' ? 'Borrow' : 'Return'}</button>
+            <button class="delete" onclick="deleteBook(${index})">Delete</button>
+          </td>
+        `;
+        bookList.appendChild(row);
+      });
+    }
+
+    bookForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const year = document.getElementById('year').value.trim();
+      const status = document.getElementById('status').value;
+
+      if (title && author && year) {
+        books.push({ title, author, year, status });
+        saveBooks();
+        renderBooks();
+        bookForm.reset();
+      }
+    });
+
+    function toggleStatus(index) {
+      books[index].status = books[index].status === 'Available' ? 'Borrowed' : 'Available';
+      saveBooks();
+      renderBooks();
+    }
+
+    function deleteBook(index) {
+      books.splice(index, 1);
+      saveBooks();
+      renderBooks();
+    }
+
+    renderBooks();
+  </script>
+</body>
+</html>
